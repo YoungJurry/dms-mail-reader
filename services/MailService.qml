@@ -351,6 +351,17 @@ Singleton {
         root.readOk = true;
         root.readError = "";
         root.currentEmailMarkedSeen = data.markedSeen === true;
+        if (root.currentEmailMarkedSeen) {
+            var wasUnread = false;
+            root.messages = root.messages.map(function(message) {
+                if (message.id !== messageId || message.unread !== true)
+                    return message;
+                wasUnread = true;
+                return Object.assign({}, message, {unread: false});
+            });
+            if (wasUnread)
+                root.unreadCount = Math.max(0, root.unreadCount - 1);
+        }
         root.currentEmail = {
             fromAddress: data.from || "",
             toAddress: data.to || "",

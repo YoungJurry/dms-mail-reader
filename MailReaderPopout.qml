@@ -257,6 +257,8 @@ PopoutComponent {
                         Repeater {
                             model: Services.MailService.messages
                             delegate: Item {
+                                id: messageRow
+                                readonly property bool unread: modelData.unread === true
                                 width: msgCol.width
                                 height: 58
 
@@ -284,6 +286,14 @@ PopoutComponent {
                                     anchors.rightMargin: Theme.spacingM
                                     spacing: Theme.spacingS
 
+                                    Rectangle {
+                                        Layout.preferredWidth: 8
+                                        Layout.preferredHeight: 8
+                                        Layout.alignment: Qt.AlignVCenter
+                                        radius: 4
+                                        color: messageRow.unread ? Theme.primary : "transparent"
+                                    }
+
                                     Column {
                                         Layout.fillWidth: true
                                         spacing: 2
@@ -292,7 +302,7 @@ PopoutComponent {
                                             width: parent.width
                                             text: Services.MailService.displaySender(modelData.sender)
                                             font.pixelSize: Theme.fontSizeSmall + 1
-                                            font.weight: Font.Bold
+                                            font.weight: messageRow.unread ? Font.Bold : Font.Normal
                                             color: Theme.surfaceText
                                             elide: Text.ElideRight
                                         }
@@ -301,7 +311,8 @@ PopoutComponent {
                                             width: parent.width
                                             text: modelData.subject
                                             font.pixelSize: Theme.fontSizeSmall
-                                            color: Theme.surfaceVariantText
+                                            font.weight: messageRow.unread ? Font.Bold : Font.Normal
+                                            color: messageRow.unread ? Theme.surfaceText : Theme.surfaceVariantText
                                             elide: Text.ElideRight
                                         }
                                     }

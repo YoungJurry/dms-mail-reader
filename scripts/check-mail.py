@@ -17,7 +17,7 @@ Result for list:
     {"accounts": [{"name": "...", "ok": true, "error": "", "unread": 3,
      "uidValidity": "123", "latestUid": 456, "newCount": 1,
      "messages": [{"id": "uid", "sender": "...", "subject": "...",
-                   "timestamp": 1765432100}], "newMessages": [...]}]}
+                   "timestamp": 1765432100, "unread": true}], "newMessages": [...]}]}
 
 Result for read:
     {"ok": true, "error": "", "from": "...", "to": "...", "date": "...",
@@ -228,7 +228,8 @@ def check_account_list(account):
         status, data = conn.uid("search", None, "UNSEEN")
         if status != "OK":
             raise RuntimeError("Unread search failed")
-        result["unread"] = len((data[0] or b"").split())
+        unread_uids = {uid.decode("ascii") for uid in (data[0] or b"").split()}
+        result["unread"] = len(unread_uids)
 
         status, data = conn.uid("search", None, "ALL")
         if status != "OK":
@@ -259,6 +260,8 @@ def check_account_list(account):
         # display limit without loading unbounded header data.
         wanted_uids = list(dict.fromkeys(display_uids + new_uids[-5:]))
         by_uid = fetch_headers(conn, wanted_uids)
+        for uid, message in by_uid.items():
+            message["unread"] = uid in unread_uids
         result["messages"] = [
             by_uid[uid.decode("ascii")]
             for uid in reversed(display_uids)

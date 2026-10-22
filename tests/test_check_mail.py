@@ -33,8 +33,10 @@ def header_response(uid, sender=None, subject=None):
 
 
 class ListConnection:
-    def __init__(self, uids=("10", "11", "12"), uid_validity="99"):
+    def __init__(self, uids=("10", "11", "12"), uid_validity="99",
+                 unread=("11", "12")):
         self.uids = [uid.encode() for uid in uids]
+        self.unread = [uid.encode() for uid in unread if uid in uids]
         self.uid_validity = uid_validity.encode()
         self.fetch_sets = []
         self.logged_out = False
@@ -48,7 +50,7 @@ class ListConnection:
 
     def uid(self, command, *args):
         if command == "search" and args[-1] == "UNSEEN":
-            return "OK", [b"11 12"]
+            return "OK", [b" ".join(self.unread)]
         if command == "search" and args[-1] == "ALL":
             return "OK", [b" ".join(self.uids)]
         if command == "fetch":
@@ -216,6 +218,42 @@ class CheckMailTests(unittest.TestCase):
         self.assertEqual([message["id"] for message in result["newMessages"]], ["12", "11"])
         self.assertEqual(connection.fetch_sets, [b"11,12"])
         self.assertTrue(connection.logged_out)
+
+    def test_list_reports_per_message_unread_state_not_arrival_state(self):
+        connection = ListConnection(unread=("10", "12"))
+        account = self.account(displayLimit=0, previousUidValidity="99", lastUid=10)
+        with mock.patch.object(check_mail, "connect_to_imap", return_value=connection):
+            result = check_mail.check_account_list(account)
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["unread"], 2)
+        self.assertEqual(
+            [(message["id"], message["unread"]) for message in result["messages"]],
+            [("12", True), ("11", False), ("10", True)])
+        self.assertEqual(
+            [(message["id"], message["unread"]) for message in result["newMessages"]],
+            [("12", True), ("11", False)])
+
+    def test_list_reports_all_read_and_all_unread(self):
+        for unread in ((), ("10", "11", "12")):
+            with self.subTest(unread=unread):
+                connection = ListConnection(unread=unread)
+                with mock.patch.object(check_mail, "connect_to_imap", return_value=connection):
+                    result = check_mail.check_account_list(self.account(displayLimit=0))
+                self.assertTrue(result["ok"])
+                self.assertEqual(result["unread"], len(unread))
+                self.assertTrue(all(message["unread"] is bool(unread)
+                                    for message in result["messages"]))
+
+    def test_unread_count_includes_messages_outside_display_limit(self):
+        connection = ListConnection(unread=("10",))
+        with mock.patch.object(check_mail, "connect_to_imap", return_value=connection):
+            result = check_mail.check_account_list(self.account(displayLimit=1))
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["unread"], 1)
+        self.assertEqual(len(result["messages"]), 1)
+        self.assertEqual(result["messages"][0]["id"], "12")
+        self.assertIs(result["messages"][0]["unread"], False)
 
     def test_header_fetch_uses_bounded_batches(self):
         connection = ListConnection(tuple(str(uid) for uid in range(1, 206)))
