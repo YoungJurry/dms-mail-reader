@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 import "./services" as Services
 
 PluginComponent {
@@ -51,7 +52,7 @@ PluginComponent {
                 height: Theme.iconSize - 6
                 anchors.verticalCenter: parent.verticalCenter
 
-                DankIcon {
+                DIcon {
                     anchors.centerIn: parent
                     name: root.hasError ? "mail_off" : (root.hasMail ? "mail" : "drafts")
                     size: Theme.iconSize - 6
@@ -91,7 +92,7 @@ PluginComponent {
                 height: Theme.iconSize - 6
                 anchors.horizontalCenter: parent.horizontalCenter
 
-                DankIcon {
+                DIcon {
                     anchors.centerIn: parent
                     name: root.hasError ? "mail_off" : (root.hasMail ? "mail" : "drafts")
                     size: Theme.iconSize - 6
