@@ -4,6 +4,7 @@ import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
 import qs.Services
+import qs.DCommon.Widgets
 import "./services" as Services
 
 PopoutComponent {
@@ -59,7 +60,7 @@ PopoutComponent {
         implicitHeight: Math.max(80, Math.min(bodyCol.implicitHeight + Theme.spacingS, root.maxPopoutHeight))
         height: implicitHeight
 
-        DankFlickable {
+        DFlickable {
             id: scroll
             anchors.fill: parent
             contentWidth: width
@@ -93,7 +94,7 @@ PopoutComponent {
                             border.color: Qt.rgba(Theme.outline.r, Theme.outline.g, Theme.outline.b, 0.5)
                             border.width: 1
 
-                            DankIcon {
+                            DIcon {
                                 anchors.centerIn: parent
                                 name: root.detailMode ? "arrow_back" : "mail"
                                 size: 22
@@ -150,7 +151,7 @@ PopoutComponent {
                             color: refreshMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
                             visible: !root.detailMode
 
-                            DankIcon {
+                            DIcon {
                                 anchors.centerIn: parent
                                 name: "refresh"
                                 size: 16
@@ -226,7 +227,7 @@ PopoutComponent {
                         anchors.centerIn: parent
                         spacing: Theme.spacingS
 
-                        DankIcon {
+                        DIcon {
                             name: "mark_email_read"
                             size: 18
                             color: Theme.surfaceVariantText
@@ -351,7 +352,7 @@ PopoutComponent {
                         anchors.centerIn: parent
                         spacing: Theme.spacingS
 
-                        DankIcon {
+                        DIcon {
                             name: "hourglass_top"
                             size: 18
                             color: Theme.primary
@@ -483,7 +484,7 @@ PopoutComponent {
                                         anchors.rightMargin: Theme.spacingS
                                         spacing: Theme.spacingS
 
-                                        DankIcon {
+                                        DIcon {
                                             name: "attach_file"
                                             size: 16
                                             color: Theme.primary
@@ -566,7 +567,7 @@ PopoutComponent {
                         radius: 14
                         color: settingsMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent"
 
-                        DankIcon {
+                        DIcon {
                             anchors.centerIn: parent
                             name: "settings"
                             size: 14
